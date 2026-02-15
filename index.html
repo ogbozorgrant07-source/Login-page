@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epic Hacker Login</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Share Tech Mono', monospace;}
+body{height:100vh;display:flex;justify-content:center;align-items:center;background:#000;overflow:hidden;color:#0f0;}
+
+.matrix-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;}
+
+/* Circle container */
+.circle-container{
+  position:relative;width:400px;height:400px;display:flex;justify-content:center;align-items:center;
+  border-radius:50%;animation:pulse 2s infinite alternate;z-index:10;
+  box-shadow:0 0 40px #0f0,0 0 80px #0f0;
+}
+@keyframes pulse{0%{transform:scale(0.95);}100%{transform:scale(1.05);}}
+
+/* Login box */
+.login-box{
+  position:absolute;width:280px;padding:30px;background:rgba(0,0,0,0.7);border-radius:15px;
+  display:flex;flex-direction:column;align-items:center;box-shadow:0 0 20px #0f0;
+  transition:0.3s;
+}
+.login-box h2{color:#0f0;margin-bottom:20px;}
+.inputBox{position:relative;width:100%;margin-bottom:20px;}
+.inputBox input{width:100%;padding:10px;background:transparent;border:none;border-bottom:2px solid #0f0;color:#0f0;font-size:16px;outline:none;transition:0.3s;}
+.inputBox label{position:absolute;top:10px;left:0;color:#0f0;font-size:14px;pointer-events:none;transition:0.3s;}
+.inputBox input:focus ~ label,
+.inputBox input:valid ~ label{top:-10px;font-size:12px;color:#0ff;}
+
+.shake{animation:shakeAnim 0.3s;}
+@keyframes shakeAnim{0%{transform:translateX(0);}25%{transform:translateX(-5px);}50%{transform:translateX(5px);}75%{transform:translateX(-5px);}100%{transform:translateX(0);}}
+
+.login-box input[type="submit"]{padding:10px;width:100%;background:#0ff;border:none;border-radius:10px;font-weight:bold;cursor:pointer;color:#000;transition:0.3s;}
+.login-box input[type="submit"]:hover{transform:scale(1.05);box-shadow:0 0 20px #0ff;}
+.login-box:hover{transform:rotateY(5deg) rotateX(5deg);}
+
+/* Terminal overlay */
+.terminal{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5;font-size:14px;line-height:1.2em;opacity:0.5;}
+.terminal p{margin:0;}
+
+/* Circle glow */
+.circle-container::before{
+  content:"";position:absolute;width:100%;height:100%;border-radius:50%;
+  box-shadow:0 0 60px #0f0,0 0 120px #0f0 inset;filter:blur(20px);z-index:-1;
+}
+</style>
+</head>
+<body>
+
+<canvas class="matrix-canvas"></canvas>
+<div class="circle-container">
+  <div class="login-box">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <div class="inputBox"><input type="text" name="username" required><label>Username</label></div>
+      <div class="inputBox"><input type="password" name="password" required><label>Password</label></div>
+      <input type="submit" value="Login">
+    </form>
+  </div>
+</div>
+<div class="terminal" id="terminal"></div>
+
+<script>
+// Matrix code
+const canvas=document.querySelector('.matrix-canvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%';
+const fontSize=16;const columns=canvas.width/fontSize;const drops=[];
+for(let x=0;x<columns;x++){drops[x]=Math.random()*canvas.height;}
+function draw(){
+  ctx.fillStyle='rgba(0,0,0,0.05)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#0f0';ctx.font=fontSize+'px monospace';
+  for(let i=0;i<drops.length;i++){
+    const text=letters.charAt(Math.floor(Math.random()*letters.length));
+    ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+    drops[i]+=1;if(drops[i]*fontSize>canvas.height&&Math.random()>0.975)drops[i]=0;
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+// Terminal code scrolling
+const terminal=document.getElementById('terminal');
+const codeLines=['Initializing matrix login...','Decrypting user data...','Loading security protocols...','Accessing mainframe...','Encrypting credentials...','Login module ready...'];
+let index=0;
+setInterval(()=>{
+  const p=document.createElement('p');p.textContent=codeLines[index];
+  terminal.appendChild(p);index=(index+1)%codeLines.length;
+  if(terminal.childNodes.length>10) terminal.removeChild(terminal.firstChild);
+},1000);
+
+// Login validation + success animation
+const form=document.getElementById('loginForm');
+const circle=document.querySelector('.circle-container');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const username=form.username.value;const password=form.password.value;
+  const card=document.querySelector('.login-box');
+  if(username!=='grant'||password!=='1234'){
+    card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),300);
+  } else{
+    // Success effect: particle burst
+    for(let i=0;i<50;i++){
+      const particle=document.createElement('div');
+      particle.style.position='absolute';
+      particle.style.width='5px';particle.style.height='5px';
+      particle.style.background='#0ff';particle.style.borderRadius='50%';
+      particle.style.top='50%';particle.style.left='50%';
+      particle.style.transform=`translate(-50%,-50%)`;
+      particle.style.opacity='1';
+      particle.style.transition='all 1s ease-out';
+      document.body.appendChild(particle);
+      setTimeout(()=>{particle.style.top=Math.random()*window.innerHeight+'px';
+                       particle.style.left=Math.random()*window.innerWidth+'px';
+                       particle.style.opacity='0';},10);
+      setTimeout(()=>{particle.remove();},1000);
+    }
+    circle.style.boxShadow='0 0 100px #0ff,0 0 200px #0ff inset';
+    setTimeout(()=>{circle.style.boxShadow='0 0 40px #0f0,0 0 80px #0f0';},1000);
+    alert('Access Granted ✅');
+  }
+});
+
+// Cursor particle trail
+let cursorDots=[];
+document.addEventListener('mousemove',e=>{
+  const dot=document.createElement('div');
+  dot.style.position='absolute';dot.style.width='6px';dot.style.height='6px';
+  dot.style.borderRadius='50%';dot.style.background='#0ff';
+  dot.style.top=e.clientY+'px';dot.style.left=e.clientX+'px';
+  dot.style.pointerEvents='none';dot.style.opacity='0.7';
+  dot.style.transition='0.3s';
+  document.body.appendChild(dot);cursorDots.push(dot);
+  if(cursorDots.length>20){let old=cursorDots.shift();old.remove();}
+});
+</script>
+
+</body>
+</html>
